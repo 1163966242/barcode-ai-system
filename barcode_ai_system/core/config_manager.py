@@ -1,6 +1,7 @@
 # core/config_manager.py
 import json
 import os
+import sys
 
 DEFAULT_CONFIG = {
     "detection": {
@@ -16,16 +17,32 @@ DEFAULT_CONFIG = {
         "focal_length": True,
         "capture_time": True,
         "file_size": True,
-        "custom_fields": True  # 代表你的自定义标签
+        "custom_fields": True
     },
     "annotation": {
         "save_annotated_images": True,
         "save_annotations_json": True,
-        "output_format": "yolo"  # 或 "json"
+        "output_format": "yolo"
     }
 }
 
-CONFIG_FILE = os.path.join(os.path.dirname(__file__), "..", "config.json")
+
+def _get_config_file():
+    """获取配置文件路径，兼容 PyInstaller frozen 模式"""
+    if getattr(sys, 'frozen', False):
+        base = sys._MEIPASS
+        candidates = [
+            os.path.join(base, "barcode_ai_system", "config", "config.json"),
+            os.path.join(base, "config", "config.json"),
+        ]
+        for p in candidates:
+            if os.path.exists(p):
+                return p
+        return candidates[0]
+    return os.path.join(os.path.dirname(__file__), "..", "config", "config.json")
+
+
+CONFIG_FILE = _get_config_file()
 
 def load_config():
     """加载配置，若不存在则创建默认配置"""

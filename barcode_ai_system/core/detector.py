@@ -32,7 +32,6 @@ class BarcodeDetector:
             )
         try:
             self.model = YOLO(str(model_path))
-            print(f"[INFO] 模型加载成功: {model_path}")
         except Exception as e:
             raise RuntimeError(f"模型加载失败: {e}")
 

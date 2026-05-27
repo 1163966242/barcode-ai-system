@@ -35,6 +35,12 @@ output/
 temp_images/
 *.log
 
+# Release
+release/
+
+# Database
+*.db
+
 # OS
 .DS_Store
 Thumbs.db

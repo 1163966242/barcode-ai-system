@@ -33,7 +33,7 @@ try:
         analyze_image, enhance_image, decode_barcodes, load_config, save_config,
     )
     _HAS_CORE = True
-except ImportError:
+except Exception:
     pass
 
 try:
@@ -42,7 +42,7 @@ try:
         AnnotationConverter, SyncResult, RoboflowModel,
     )
     _HAS_ROBOFLOW = True
-except ImportError:
+except Exception:
     pass
 
 try:
@@ -50,8 +50,22 @@ try:
         ModelTrainer, ModelRegistry, TrainingConfig, TrainingMetrics, ModelVersion,
     )
     _HAS_TRAINER = True
-except ImportError:
+except Exception:
     pass
+
+# 如果所有核心导入都失败，弹窗提示错误
+if not _HAS_CORE and not _HAS_ROBOFLOW and not _HAS_TRAINER:
+    import tkinter.messagebox as _mb
+    try:
+        _mb.showerror("Barcode AI System — 启动失败",
+            "核心模块导入失败，请检查安装包完整性。\n\n"
+            "可能原因:\n"
+            "1. 解压不完整，请重新解压\n"
+            "2. _internal 文件夹与 EXE 不在同一目录\n"
+            "3. 杀毒软件拦截了部分文件\n\n"
+            f"错误详情请查看同目录下的 barcode_startup.log")
+    except:
+        pass
 
 # ===================================================================
 # 样式常量
@@ -106,19 +120,30 @@ def _scan_pt_files():
 
 def _enumerate_cameras(max_test=6):
     cams = []
-    old_fd = os.dup(2)
     try:
-        os.close(2)
-        os.open(os.devnull, os.O_WRONLY)
+        old_fd = os.dup(2)
+        try:
+            os.close(2)
+            os.open(os.devnull, os.O_WRONLY)
+            for i in range(max_test):
+                cap = cv2.VideoCapture(i, cv2.CAP_DSHOW)
+                if cap.isOpened():
+                    cams.append((i, f"摄像头 #{i}"))
+                    cap.release()
+        finally:
+            os.close(2)
+            os.dup(old_fd)
+            os.close(old_fd)
+    except OSError:
+        # windowed 模式下 stderr 可能不可用，降级处理
         for i in range(max_test):
-            cap = cv2.VideoCapture(i, cv2.CAP_DSHOW)
-            if cap.isOpened():
-                cams.append((i, f"摄像头 #{i}"))
-                cap.release()
-    finally:
-        os.close(2)
-        os.dup(old_fd)
-        os.close(old_fd)
+            try:
+                cap = cv2.VideoCapture(i, cv2.CAP_DSHOW)
+                if cap.isOpened():
+                    cams.append((i, f"摄像头 #{i}"))
+                    cap.release()
+            except Exception:
+                pass
     return cams
 
 def _fmt_time(ms):

@@ -40,7 +40,9 @@ from .core import (
     # 简易增强
     enhance_image,
     # 条码解码
-    decode_barcodes, put_chinese_text,
+    decode_barcodes, put_chinese_text, decode_simple, decode_image_file,
+    # 条码检测器
+    recognize_barcode_single_image, detect_barcode_only,
     # 图像分析
     analyze_image, get_exif_info,
     # 配置管理
@@ -286,7 +288,9 @@ __all__ = [
     # 简易增强
     "enhance_image",
     # 条码解码
-    "decode_barcodes", "put_chinese_text",
+    "decode_barcodes", "put_chinese_text", "decode_simple", "decode_image_file",
+    # 条码检测器
+    "recognize_barcode_single_image", "detect_barcode_only",
     # 图像分析
     "analyze_image", "get_exif_info",
     # 配置

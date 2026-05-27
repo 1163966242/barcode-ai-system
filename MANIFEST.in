@@ -1,0 +1,18 @@
+# Barcode AI System — 源码分发清单
+include requirements.txt
+include README.md
+include barcode_gui.py
+include cli.py
+include yolov8n.pt
+include BarcodeAISystem.spec
+
+# 包数据
+recursive-include barcode_ai_system *.py
+recursive-include barcode_ai_system/models *.pt
+recursive-include barcode_ai_system/config *.json
+recursive-include barcode_ai_system/data *
+
+# 排除
+prune barcode_ai_system/__pycache__
+prune barcode_ai_system/**/__pycache__
+exclude .gitignore

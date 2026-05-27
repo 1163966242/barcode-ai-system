@@ -20,7 +20,6 @@ def _load_model():
                 "模型文件 best.pt 未找到。请放在: models/best.pt, core/best.pt 或项目根目录"
             )
         _model = YOLO(str(model_path))
-        print(f"[INFO] 已加载 YOLO 模型: {model_path}")
     return _model
 
 

@@ -1,68 +1,98 @@
 # barcode_ai_system/utils/path_resolver.py
-"""安全路径解析器"""
+"""安全路径解析器 — 兼容源码运行与 PyInstaller frozen 模式"""
 
+import sys
 from pathlib import Path
 
-# 当前文件: barcode_ai_system/utils/path_resolver.py
-# _PKG = barcode_ai_system/ (Python 包根目录)
-# _ROOT = 外层项目根目录
-_PKG = Path(__file__).resolve().parent.parent
-_ROOT = _PKG.parent
+
+def _is_frozen():
+    return getattr(sys, 'frozen', False)
+
+
+def _get_base():
+    """
+    获取资源根目录。
+    - frozen 模式: sys._MEIPASS (即 _internal 目录)
+    - 源码模式: 当前文件向上两级 (barcode_ai_system 包目录)
+    """
+    if _is_frozen():
+        return Path(sys._MEIPASS)
+    return Path(__file__).resolve().parent.parent
+
+
+def _get_project_root():
+    """
+    获取外层项目根目录。
+    - frozen 模式: _MEIPASS 就是 _internal，里面直接放了项目级文件
+    - 源码模式: 包目录再向上一级
+    """
+    if _is_frozen():
+        return Path(sys._MEIPASS)
+    return Path(__file__).resolve().parent.parent.parent
 
 
 def get_project_root():
-    """获取外层项目根目录（含 setup.py）"""
-    return _ROOT
+    """获取项目根目录"""
+    return _get_project_root()
 
 
 def get_package_root():
-    """获取 Python 包根目录（含 models/, core/ 等）"""
-    return _PKG
+    """获取 barcode_ai_system 包根目录"""
+    base = Path(sys._MEIPASS) if _is_frozen() else Path(__file__).resolve().parent.parent
+    pkg = base / "barcode_ai_system"
+    if pkg.exists():
+        return pkg
+    return base
 
 
 def get_resource_path(*parts):
-    return _ROOT.joinpath("resources", *parts)
+    return _get_base().joinpath("resources", *parts)
 
 
 def get_models_path(*parts):
-    """获取模型路径（优先包内 models/，回退包内 core/，再回退外层根目录）"""
+    """获取模型路径（frozen 下从 _internal 直接或 barcode_ai_system/core 查找）"""
+    base = _get_base()
     candidates = [
-        _PKG / "models",
-        _PKG / "core",
-        _ROOT,
+        base / "barcode_ai_system" / "models",
+        base / "barcode_ai_system" / "core",
+        base,
     ]
-    for base in candidates:
-        p = base.joinpath(*parts)
+    for cand in candidates:
+        p = cand.joinpath(*parts)
         if p.exists():
             return p
-    return _PKG / "models" / Path(*parts)
+    return base / "barcode_ai_system" / "models" / Path(*parts)
 
 
 def get_output_path(*parts):
-    return _ROOT.joinpath("output", *parts)
+    return _get_project_root().joinpath("output", *parts)
 
 
 def get_config_path(*parts):
-    return _ROOT.joinpath("config", *parts)
+    """获取配置路径"""
+    base = _get_base()
+    candidates = [
+        base / "barcode_ai_system" / "config",
+        base / "config",
+    ]
+    for cand in candidates:
+        p = cand.joinpath(*parts)
+        if p.exists():
+            return p
+    return base / "barcode_ai_system" / "config" / Path(*parts)
 
 
 def find_model_file(name="best.pt"):
     """智能搜索模型文件，返回第一个匹配的路径"""
+    base = _get_base()
     candidates = [
-        _PKG / "models" / name,
-        _PKG / "core" / name,
-        _ROOT / name,
-        _ROOT / "models" / name,
+        base / "barcode_ai_system" / "models" / name,
+        base / "barcode_ai_system" / "core" / name,
+        base / name,
+        base / "models" / name,
     ]
     for p in candidates:
         if p.exists():
             return p
     return None
 
-
-if __name__ == "__main__":
-    print("Path Resolver 加载成功")
-    print("项目根:", get_project_root())
-    print("包根:", get_package_root())
-    print("模型路径:", get_models_path())
-    print("best.pt 找到:", find_model_file("best.pt"))

@@ -108,7 +108,6 @@ class AutoAnnotator:
                 metadata["resolution"] = f"{w}x{h}"
         
         except Exception as e:
-            print(f"元数据提取失败: {e}")
         
         return metadata
     

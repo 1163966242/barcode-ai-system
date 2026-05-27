@@ -69,7 +69,12 @@ from .enhancer import enhance_image
 # ---------------------------------------------------------------------------
 # 条码解码器 (barcode_decoder)
 # ---------------------------------------------------------------------------
-from .barcode_decoder import decode_barcodes, put_chinese_text
+from .barcode_decoder import decode_barcodes, put_chinese_text, decode_simple, decode_image_file
+
+# ---------------------------------------------------------------------------
+# 条码检测器 (barcode_detector)
+# ---------------------------------------------------------------------------
+from .barcode_detector import recognize_barcode_single_image, detect_barcode_only
 
 # ---------------------------------------------------------------------------
 # 图像质量分析 (analyzer)
@@ -127,7 +132,9 @@ __all__ = [
     # 简易增强
     "enhance_image",
     # 解码器
-    "decode_barcodes", "put_chinese_text",
+    "decode_barcodes", "put_chinese_text", "decode_simple", "decode_image_file",
+    # 条码检测器
+    "recognize_barcode_single_image", "detect_barcode_only",
     # 分析器
     "analyze_image", "get_exif_info",
     # 配置
